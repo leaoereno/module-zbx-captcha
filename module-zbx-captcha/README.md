@@ -61,6 +61,21 @@ versão do Zabbix mudar**, refazer o diff manualmente contra
 próximo deploy — o cabeçalho do arquivo explica onde encaixar as três
 alterações marcadas.
 
+**Cuidado de profundidade de diretório**: `local/app/views/` fica 3
+níveis abaixo da raiz do Zabbix; `include/views/`, onde mora a view
+nativa, fica só 2. Um `require_once` relativo (`dirname(__FILE__).'/../x.php'`)
+copiado sem ajuste da view nativa para o override resolve para o
+diretório errado — foi exatamente o que aconteceu com `page_header.php`
+(corrigido usando `dirname(__FILE__, 4)` a partir da raiz). Qualquer novo
+diff contra uma view nativa que mude de versão precisa reconferir isso.
+
+**OPcache**: qualquer cópia manual de um arquivo PHP para dentro do
+Zabbix (não só `install.sh`) precisa ser seguida de
+`systemctl restart php-fpm`. Sem isso, o PHP-FPM continua servindo o
+bytecode compilado antigo mesmo com o arquivo em disco já corrigido —
+os dois arquivos batem no `md5sum` e o erro persiste mesmo assim.
+`install.sh` já faz esse restart; comandos avulsos de correção, não.
+
 ### Ordem de ativação recomendada
 
 1. Deploy nos dois nós com `enabled: false`.
