@@ -2,7 +2,11 @@
 
 Captcha (Cloudflare Turnstile ou Google reCAPTCHA v2/v3) na tela de login do
 Zabbix 7.0 LTS / 7.4 / 8.x. Especificação completa em
-`../Especificação técnica — module-zbx-captcha.md`.
+`../Especificação técnica — module-zbx-captcha.md`. Guia de preenchimento
+das telas administrativas, com exemplos reais, em
+`docs/guia-configuracao-telas.pdf`. Histórico de incidentes de deploy,
+decisões e correções em `HISTORY.md` — leitura obrigatória antes de abrir
+este repositório ao público.
 
 ## As 4 restrições do core e o workaround de cada uma
 
