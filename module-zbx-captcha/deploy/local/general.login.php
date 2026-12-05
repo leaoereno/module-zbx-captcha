@@ -28,7 +28,12 @@ define('ZBX_PAGE_NO_FOOTER', 1);
 define('ZBX_PAGE_NO_MENU', true);
 define('ZBX_PAGE_NO_JSLOADER', true);
 
-require_once dirname(__FILE__).'/../page_header.php';
+// Caminho absoluto, nao relativo: este arquivo mora em local/app/views/
+// (3 niveis abaixo da raiz do Zabbix), e a view nativa mora em
+// include/views/ (2 niveis abaixo). O mesmo '../page_header.php' que
+// funciona la resolve para local/app/page_header.php aqui -- inexistente,
+// e derruba a tela de login inteira com fatal error.
+require_once dirname(__FILE__, 4).'/include/page_header.php';
 $error = null;
 
 if ($data['error']) {
