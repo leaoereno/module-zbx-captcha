@@ -53,9 +53,13 @@ view de login sobrescrita, ajusta permissões, aplica o patch do `index.php`,
 registra o hash da view nativa na primeira execução e roda `verify.py` ao
 final. Qualquer saída diferente de `0` deve ser investigada antes de seguir.
 
-**Antes do primeiro deploy**, confira `deploy/local/general.login.php`
-contra `include/views/general.login.php` do servidor de destino — o
-cabeçalho do arquivo explica por quê.
+`deploy/local/general.login.php` está pareado com a view nativa do
+Zabbix instalado em `zbx-frontend01`/`02` em 2026-12-05 (confirmado via
+`verify.py`, hash registrado em `deploy/native-login.sha256`). **Se a
+versão do Zabbix mudar**, refazer o diff manualmente contra
+`include/views/general.login.php` do servidor de destino antes do
+próximo deploy — o cabeçalho do arquivo explica onde encaixar as três
+alterações marcadas.
 
 ### Ordem de ativação recomendada
 
