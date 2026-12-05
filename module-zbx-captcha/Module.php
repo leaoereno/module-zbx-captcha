@@ -30,7 +30,6 @@ class Module extends CModule {
                 ->getSubmenu()
                 ->add((new CMenuItem(_('Captcha no login')))
                     ->setAction('captcha.config.edit')
-                    ->setIcon('zi-lock')
                 );
         }
         catch (Exception $e) {

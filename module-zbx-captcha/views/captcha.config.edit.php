@@ -26,6 +26,7 @@ $cfg = $data['cfg'];
     flex: 1; padding: 6px 8px; border: 1px solid var(--czc-border); border-radius: 6px; font-size: 13px;
 }
 .czc-row textarea { min-height: 60px; font-family: monospace; }
+.czc-row select { text-align: center; text-align-last: center; }
 .czc-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
 .czc-pill.ok { background: var(--czc-ok-bg); color: var(--czc-ok); }
 .czc-pill.bad { background: var(--czc-bad-bg); color: var(--czc-bad); }
