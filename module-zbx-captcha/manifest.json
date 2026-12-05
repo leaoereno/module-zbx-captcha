@@ -1,0 +1,54 @@
+{
+    "manifest_version": 2,
+    "id": "module-zbx-captcha",
+    "name": "Captcha no login",
+    "version": "1.0.0",
+    "namespace": "ZbxCaptcha",
+    "author": "Rafael M. A. Leão Ereno - MALE",
+    "description": "Desafio de captcha na tela de login do Zabbix, com Google reCAPTCHA e Cloudflare Turnstile.",
+    "url": "https://github.com/leaoereno/module-zbx-captcha",
+    "icon": "",
+    "actions": {
+        "captcha.config.edit": {
+            "class": "ConfigEdit",
+            "layout": "layout.htmlpage",
+            "view": "captcha.config.edit"
+        },
+        "captcha.config.update": {
+            "class": "ConfigUpdate",
+            "layout": "layout.json",
+            "view": "captcha.config.update"
+        },
+        "captcha.allowlist.list": {
+            "class": "AllowlistList",
+            "layout": "layout.htmlpage",
+            "view": "captcha.allowlist.list"
+        },
+        "captcha.allowlist.update": {
+            "class": "AllowlistUpdate",
+            "layout": "layout.json",
+            "view": "captcha.allowlist.update"
+        },
+        "captcha.audit.list": {
+            "class": "AuditList",
+            "layout": "layout.htmlpage",
+            "view": "captcha.audit.list"
+        },
+        "captcha.test": {
+            "class": "TestConnection",
+            "layout": "layout.json",
+            "view": "captcha.test"
+        },
+        "captcha.health": {
+            "class": "HealthCheck",
+            "layout": "layout.json",
+            "view": "captcha.health"
+        }
+    },
+    "translation_strings": {
+        "pt_BR": {
+            "Security check failed. Please try again.": "Verificação de segurança não concluída. Tente novamente.",
+            "Security check is temporarily unavailable.": "Verificação de segurança indisponível no momento."
+        }
+    }
+}

@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+*.bak-captcha-*
+module-zbx-captcha/deploy/native-login.sha256
