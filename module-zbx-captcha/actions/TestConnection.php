@@ -77,6 +77,10 @@ class TestConnection extends CController {
 
         $ok = !$result['success'];
         $_SESSION['zbx_captcha_test_ok'] = $ok;
+        // Vincula o sucesso aos valores exatos testados: se o admin alterar
+        // provider/site_key/secret depois do teste sem testar de novo,
+        // ConfigUpdate::doAction() precisa recusar a ativacao.
+        $_SESSION['zbx_captcha_test_hash'] = $ok ? self::configHash($provider, $cfg['site_key'], $secret) : '';
 
         $this->respond(
             $ok,
@@ -93,6 +97,11 @@ class TestConnection extends CController {
         }
         $data = include self::SECRET_FILE;
         return is_array($data) ? (string) ($data['secret'] ?? '') : '';
+    }
+
+    /** Mesma formula usada em ConfigUpdate::configHash(); as duas precisam ficar iguais. */
+    private static function configHash(string $provider, string $siteKey, string $secret): string {
+        return hash('sha256', $provider . "\x00" . $siteKey . "\x00" . $secret);
     }
 
     private function respond(bool $success, string $message, string $transport, int $latencyMs, string $codes = ''): void {

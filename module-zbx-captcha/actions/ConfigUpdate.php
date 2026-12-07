@@ -71,20 +71,32 @@ class ConfigUpdate extends CController {
         }
 
         $enabled = (bool) $this->getInput('enabled', 0);
-        if ($enabled && empty($_SESSION['zbx_captcha_test_ok'])) {
-            $this->fail(_('Execute o teste de conexao com sucesso antes de ativar.'));
-            return;
-        }
-
+        $provider = $this->getInput('provider', 'turnstile');
         $siteKey = $this->getInput('site_key', '');
+
         if ($siteKey === '' && $enabled) {
             $this->fail(_('Site key obrigatoria.'));
             return;
         }
 
+        if ($enabled) {
+            // O teste precisa ter sido feito com os MESMOS valores que estao
+            // sendo salvos agora: testar com uma secret e depois trocar o
+            // campo sem re-testar nao pode contar como "testado".
+            $secretInput = $this->getInput('secret', '');
+            $effectiveSecret = $secretInput !== '' ? $secretInput : $this->currentSecret();
+            $testedHash = (string) ($_SESSION['zbx_captcha_test_hash'] ?? '');
+
+            if (empty($_SESSION['zbx_captcha_test_ok']) || $testedHash === ''
+                    || !hash_equals($testedHash, self::configHash($provider, $siteKey, $effectiveSecret))) {
+                $this->fail(_('Execute o teste de conexao com sucesso antes de ativar, com os mesmos dados que serao salvos.'));
+                return;
+            }
+        }
+
         $cfg = [
             'enabled' => $enabled,
-            'provider' => $this->getInput('provider', 'turnstile'),
+            'provider' => $provider,
             'site_key' => $siteKey,
             'action' => $action,
             'mode' => $this->getInput('mode', 'always'),
@@ -149,6 +161,19 @@ class ConfigUpdate extends CController {
         $row = \DBfetch(\DBselect('SELECT config FROM module WHERE id=' . \zbx_dbstr(self::MODULE_ID)));
         $cfg = ($row && $row['config'] !== '') ? json_decode($row['config'], true) : [];
         return is_array($cfg) ? $cfg : [];
+    }
+
+    private function currentSecret(): string {
+        if (!is_file(self::SECRET_FILE)) {
+            return '';
+        }
+        $data = include self::SECRET_FILE;
+        return is_array($data) ? (string) ($data['secret'] ?? '') : '';
+    }
+
+    /** Mesma formula usada em TestConnection::configHash(); as duas precisam ficar iguais. */
+    private static function configHash(string $provider, string $siteKey, string $secret): string {
+        return hash('sha256', $provider . "\x00" . $siteKey . "\x00" . $secret);
     }
 
     private function writeSecret(string $secret): void {

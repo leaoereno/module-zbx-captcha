@@ -93,6 +93,7 @@ final class ZbxCaptchaGate {
             }
 
             self::audit($ip, 'pass', $result['score'], '');
+            self::clearFailures($ip);
             return true;
         }
         catch (\Throwable $e) {
@@ -269,6 +270,21 @@ final class ZbxCaptchaGate {
             'SELECT failures FROM ' . self::TABLE_ATTEMPT . ' WHERE ip=' . zbx_dbstr($ip)
         ));
         return $row ? (int) $row['failures'] : 0;
+    }
+
+    /**
+     * Zera o contador de falhas do IP apos um captcha resolvido com sucesso,
+     * para que o modo 'progressive' nao continue exigindo captcha pelo resto
+     * da janela de retencao (24h) so por causa de tentativas antigas ja
+     * superadas. Nunca pode impedir o login: falha de delete e so logada.
+     */
+    private static function clearFailures(string $ip): void {
+        try {
+            DBexecute('DELETE FROM ' . self::TABLE_ATTEMPT . ' WHERE ip=' . zbx_dbstr($ip));
+        }
+        catch (\Throwable $e) {
+            error_log('[zbx-captcha] clearFailures failed: ' . $e->getMessage());
+        }
     }
 
     private static function nextId(string $table): int {
